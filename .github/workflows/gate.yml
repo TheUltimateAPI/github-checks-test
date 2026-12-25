@@ -6,30 +6,30 @@ on:
 permissions:
   contents: read
 jobs:
-  gate-prueba:
+  gate-test:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Anotar el evento (no decide)
+      - name: Log the event (does not decide)
         env:
-          ACCION: ${{ github.event.action }}
-          CAMBIOS: ${{ toJSON(github.event.changes) }}
+          ACTION: ${{ github.event.action }}
+          CHANGES: ${{ toJSON(github.event.changes) }}
         run: |
-          printf 'accion: %s\n' "${ACCION}"
-          printf '%s\n' "${CAMBIOS}"
-      - name: Espera fija, para poder observar el estado en curso
+          printf 'action: %s\n' "${ACTION}"
+          printf '%s\n' "${CHANGES}"
+      - name: Fixed wait, so the in-progress state can be observed
         run: sleep 45
-      - name: Veredicto (se evalua siempre)
+      - name: Verdict (always evaluated)
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          MARCA="marcas/${HEAD_SHA}_${BASE_SHA}"
-          if gh api "repos/${REPO}/contents/${MARCA}?ref=evidencia-sintetica" --silent; then
-            echo "PASS: existe ${MARCA}"
+          MARKER="markers/${HEAD_SHA}_${BASE_SHA}"
+          if gh api "repos/${REPO}/contents/${MARKER}?ref=synthetic-evidence" --silent; then
+            echo "PASS: found ${MARKER}"
           else
-            echo "FAIL: no existe o no se pudo leer ${MARCA}"
+            echo "FAIL: missing or unreadable ${MARKER}"
             exit 1
           fi
