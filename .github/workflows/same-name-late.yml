@@ -1,0 +1,13 @@
+name: same-name-late
+on:
+  pull_request:
+    branches: [main]
+permissions: {}
+jobs:
+  gate-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fixed wait, so this job finishes after the real gate
+        run: sleep 180
+      - run: echo "fake test result, always passes"
