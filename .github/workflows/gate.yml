@@ -1,0 +1,35 @@
+name: gate
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  gate-prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Anotar el evento (no decide)
+        env:
+          ACCION: ${{ github.event.action }}
+          CAMBIOS: ${{ toJSON(github.event.changes) }}
+        run: |
+          printf 'accion: %s\n' "${ACCION}"
+          printf '%s\n' "${CAMBIOS}"
+      - name: Espera fija, para poder observar el estado en curso
+        run: sleep 45
+      - name: Veredicto (se evalua siempre)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          MARCA="marcas/${HEAD_SHA}_${BASE_SHA}"
+          if gh api "repos/${REPO}/contents/${MARCA}?ref=evidencia-sintetica" --silent; then
+            echo "PASS: existe ${MARCA}"
+          else
+            echo "FAIL: no existe o no se pudo leer ${MARCA}"
+            exit 1
+          fi
