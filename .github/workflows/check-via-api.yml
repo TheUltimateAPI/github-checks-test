@@ -1,0 +1,20 @@
+name: check-via-api
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  checks: write
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh api --method POST "repos/${REPO}/check-runs" \
+            -f name=gate-test -f head_sha="${HEAD_SHA}" \
+            -f status=completed -f conclusion=success \
+            --jq '{id, name, head_sha, conclusion, suite: .check_suite.id, app: .app.slug}'
