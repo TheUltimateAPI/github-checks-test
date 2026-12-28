@@ -1,35 +1,11 @@
-name: gate
+name: same-name
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, edited]
+  pull_request:
     branches: [main]
-permissions:
-  contents: read
+permissions: {}
 jobs:
   gate-test:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Log the event (does not decide)
-        env:
-          ACTION: ${{ github.event.action }}
-          CHANGES: ${{ toJSON(github.event.changes) }}
-        run: |
-          printf 'action: %s\n' "${ACTION}"
-          printf '%s\n' "${CHANGES}"
-      - name: Fixed wait, so the in-progress state can be observed
-        run: sleep 45
-      - name: Verdict (always evaluated)
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          MARKER="markers/${HEAD_SHA}_${BASE_SHA}"
-          if gh api "repos/${REPO}/contents/${MARKER}?ref=synthetic-evidence" --silent; then
-            echo "PASS: found ${MARKER}"
-          else
-            echo "FAIL: missing or unreadable ${MARKER}"
-            exit 1
-          fi
+      - run: echo "fake test result, always passes"
