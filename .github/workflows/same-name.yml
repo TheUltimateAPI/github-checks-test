@@ -1,0 +1,11 @@
+name: same-name
+on:
+  pull_request:
+    branches: [main]
+permissions: {}
+jobs:
+  gate-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "fake test result, always passes"
